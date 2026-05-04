@@ -1,0 +1,368 @@
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --north-color: #4ade80;
+  --south-color: #f87171;
+  --accent-red: #ef4444;
+  --accent-white: rgba(255,255,255,0.85);
+  --panel-bg: rgba(0,0,0,0.55);
+  --panel-border: rgba(255,255,255,0.08);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --transition-speed: 0.7s;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-body);
+}
+
+/* ===== CANVAS (étoiles + globe en arrière-plan) ===== */
+#stars-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#globe-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ===== SVG DES FLÈCHES ===== */
+#arrow-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* ===== ZONE CLIQUABLE FLÈCHE ===== */
+#arrow-click-zone {
+  position: fixed;
+  z-index: 20;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: none;
+  /* Le JS positionne top/left dynamiquement */
+}
+#arrow-click-zone.visible { display: block; }
+
+/* ===== SCÈNES ===== */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-speed) ease;
+}
+.scene.active {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.intro-content, .info-panel, .final-content {
+  pointer-events: auto;
+}
+
+/* ===== SCÈNE 0 : INTRO ===== */
+#scene-intro { cursor: pointer; }
+.intro-content {
+  text-align: center;
+  max-width: 600px;
+  padding: 2rem;
+}
+.intro-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 1.5rem;
+}
+.intro-title {
+  font-family: var(--font-display);
+  font-size: clamp(52px, 9vw, 110px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+.intro-title em {
+  font-style: italic;
+  color: var(--accent-red);
+}
+.intro-slogan {
+  font-size: clamp(15px, 2vw, 20px);
+  color: rgba(255,255,255,0.55);
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+}
+.intro-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  animation: pulseOpacity 2.2s ease-in-out infinite;
+}
+.cta-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  animation: pulseScale 2.2s ease-in-out infinite;
+}
+
+/* ===== PANNEAUX INFO (scènes 1, 2, 3) ===== */
+.info-panel {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--panel-bg);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 10px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.panel-right { right: 6vw; }
+.panel-left  { left: 6vw; }
+
+.panel-tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.north-tag {
+  background: rgba(74,222,128,0.12);
+  color: var(--north-color);
+  border: 1px solid rgba(74,222,128,0.25);
+}
+.south-tag {
+  background: rgba(248,113,113,0.12);
+  color: var(--south-color);
+  border: 1px solid rgba(248,113,113,0.25);
+}
+.exception-tag {
+  background: rgba(251,191,36,0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(251,191,36,0.25);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.8vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+.panel-body {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: rgba(255,255,255,0.65);
+  margin-bottom: 1.25rem;
+}
+.panel-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+}
+.list-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.list-dot.green { background: var(--north-color); box-shadow: 0 0 6px var(--north-color); }
+.list-dot.red   { background: var(--south-color); box-shadow: 0 0 6px var(--south-color); }
+
+/* Bloc citation (scène Ukraine) */
+.quote-block {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-left: 2px solid #fbbf24;
+  background: rgba(251,191,36,0.05);
+  border-radius: 0 8px 8px 0;
+}
+.quote-block p {
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(255,255,255,0.6);
+}
+
+/* ===== SCÈNE 4 : FINALE ===== */
+.final-content {
+  text-align: center;
+  max-width: 560px;
+  padding: 2rem;
+}
+.final-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 6vw, 72px);
+  font-weight: 900;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.final-sub {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 3vw, 36px);
+  font-style: italic;
+  color: var(--accent-red);
+  margin-bottom: 2rem;
+}
+.final-divider {
+  width: 60px; height: 1px;
+  background: rgba(255,255,255,0.2);
+  margin: 0 auto 2rem;
+}
+.final-note {
+  font-size: clamp(13px, 1.5vw, 16px);
+  color: rgba(255,255,255,0.45);
+  line-height: 1.8;
+}
+.credits-note {
+  margin-top: 3rem;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.5px;
+}
+
+/* ===== NAVIGATION CONTROLS ===== */
+.nav-controls {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 30;
+  font-family: "DM Sans", sans-serif;
+}
+.nav-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+  padding: 0;
+}
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+.nav-btn:active {
+  transform: scale(0.95);
+}
+.nav-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.nav-counter {
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  min-width: 60px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+/* ===== HINT TEXT ===== */
+#hint-text {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  z-index: 30;
+  animation: pulseOpacity 2.5s ease-in-out infinite;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#hint-text:hover {
+  text-decoration: underline;
+}
+
+/* ===== KEYFRAMES ===== */
+@keyframes pulseOpacity {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 0.85; }
+}
+@keyframes pulseScale {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.5); }
+}
+@keyframes arrowBounce {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px) scale(1); }
+  50%       { transform: translate(-50%, -50%) translateY(-10px) scale(1.07); }
+}
+@keyframes pulseRing {
+  0%   { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes dashDraw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== RESPONSIVE (petits écrans) ===== */
+@media (max-width: 768px) {
+  .info-panel {
+    width: max-content;
+    top: 15%;
+    bottom: auto;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+  .final-title { font-size: 32px; }
+  .intro-title { font-size: 52px; }
+}
